@@ -22,7 +22,7 @@ To create a new virtual environment and install all required libraries, run:\
 `uv sync`
 
 Linting is handled by a global installation of Ruff, to enable pre-commit hooks run\
-`pre-commit install`
+`prek install`
 
 <!-- AOC TILES BEGIN -->
 <h1 align="center">
