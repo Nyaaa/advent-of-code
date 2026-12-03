@@ -1,12 +1,10 @@
 from numbers import Integral
 
 import numpy as np
-from numba import njit
 
 from tools import loader, parsers
 
 
-@njit
 def calculate_presents(target: int) -> tuple[Integral, Integral]:
     upper_bound = 1_000_000
     houses = np.zeros((2, upper_bound), dtype=np.int32)

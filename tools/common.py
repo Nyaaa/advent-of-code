@@ -1,22 +1,32 @@
 """A collection of common functions for AoC."""
 from __future__ import annotations
 
-from collections.abc import Generator
-from typing import Any, NamedTuple
+from typing import TYPE_CHECKING, Any, NamedTuple
 
 import numpy as np
-from numba import jit
-from numpy.typing import NDArray
+
+if TYPE_CHECKING:
+    from collections.abc import Generator
+
+    from numpy.typing import NDArray
+
+_ADJACENT = ((-1, 0), (0, -1), (0, 1), (1, 0))
+_ADJACENT_WITH_CORNERS = (*_ADJACENT, (-1, -1), (-1, 1), (1, -1), (1, 1))
+_DIRS = {
+    (False, False): _ADJACENT,
+    (True, False): _ADJACENT_WITH_CORNERS,
+    (False, True): (*_ADJACENT, (0, 0)),
+    (True, True): (*_ADJACENT_WITH_CORNERS, (0, 0)),
+}
 
 
-@jit(nopython=True, cache=True)
 def get_adjacent(
         array: NDArray,
         position: tuple[int, int],
         with_corners: bool = False,
         with_self: bool = False) -> Generator[tuple[tuple[int, int], Any]]:
     """
-    Get adjacent cells in NumPy 2d array. Compiled with Numba.
+    Get adjacent cells in NumPy 2d array.
     Args:
         array (NDArray): NumPy array
         position (tuple): cell (row, col) position
@@ -27,19 +37,13 @@ def get_adjacent(
         (adjacent_row, adjacent_col), adjacent_value
     """
 
-    adjacent = [(-1, 0), (0, -1), (0, 1), (1, 0)]
-    if with_corners:
-        adjacent += [(-1, -1), (-1, 1), (1, -1), (1, 1)]
-    if with_self:
-        adjacent += [(0, 0)]
-
+    r, c = position
     max_rows, max_cols = array.shape
 
-    for i_row, i_col in adjacent:
-        adj_row = position[0] + i_row
-        adj_col = position[1] + i_col
-
-        if (0 <= adj_row < max_rows) and (0 <= adj_col < max_cols):
+    for dr, dc in _DIRS[with_corners, with_self]:
+        adj_row = r + dr
+        adj_col = c + dc
+        if 0 <= adj_row < max_rows and 0 <= adj_col < max_cols:
             yield (adj_row, adj_col), array[adj_row, adj_col]
 
 
@@ -53,8 +57,9 @@ def trim_array(array: NDArray) -> NDArray:
     Returns:
         Numpy array of the minimal size that fits non-zero areas.
     """
-    ones = np.where(array == 1)
-    return array[min(ones[0]): max(ones[0]) + 1, min(ones[1]): max(ones[1]) + 1]
+    rows = np.flatnonzero(array.any(axis=1))
+    cols = np.flatnonzero(array.any(axis=0))
+    return array[rows[0]:rows[-1] + 1, cols[0]:cols[-1] + 1]
 
 
 def convert_to_image(array: NDArray) -> NDArray:
@@ -67,10 +72,7 @@ def convert_to_image(array: NDArray) -> NDArray:
     Returns:
         Numpy array, dtype=str
     """
-    image = array.astype(str)
-    image[image == '1'] = '█'
-    image[image == '0'] = ' '
-    return image
+    return np.where(array, '█', ' ')
 
 
 class Point(NamedTuple):

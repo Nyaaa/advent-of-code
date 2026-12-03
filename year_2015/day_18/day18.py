@@ -1,10 +1,11 @@
 import numpy as np
-from numba import njit
+from scipy.signal import convolve2d
 
-from tools import common, loader, parsers
+from tools import loader, parsers
+
+KERNEL = np.array([[1, 1, 1], [1, 0, 1], [1, 1, 1]], dtype=np.uint8)
 
 
-@njit
 def animation(data: tuple[str], steps: int, part2: bool) -> int:
     """
     >>> print(animation(tuple(parsers.lines('test.txt')), steps=4, part2=False))
@@ -16,19 +17,11 @@ def animation(data: tuple[str], steps: int, part2: bool) -> int:
     m, n = arr.shape
     if part2:
         arr[::m - 1, ::n - 1] = 1
-    step = 0
-    while step != steps:
-        arr_copy = np.zeros_like(arr)
-        for i, val in np.ndenumerate(arr):
-            adj = sum(j for _, j in common.get_adjacent(arr, i, with_corners=True))
-            if (val == 1 and adj in {2, 3}) or (val == 0 and adj == 3):
-                arr_copy[i] = 1
-            else:
-                arr_copy[i] = 0
-        arr = arr_copy
+    for _ in range(steps):
+        adj = convolve2d(arr, KERNEL, mode='same')
+        arr = ((adj == 3) | ((arr == 1) & (adj == 2))).astype(np.uint8)
         if part2:
             arr[::m - 1, ::n - 1] = 1
-        step += 1
     return np.count_nonzero(arr)
 
 
