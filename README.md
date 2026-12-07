@@ -26,10 +26,10 @@ Linting is handled by a global installation of Ruff, to enable pre-commit hooks 
 
 <!-- AOC TILES BEGIN -->
 <h1 align="center">
-  Advent of Code - 536/562 ⭐
+  Advent of Code - 538/564 ⭐
 </h1>
 <h1 align="center">
-  2026 - 12 ⭐ - Python
+  2026 - 14 ⭐ - Python
 </h1>
 <a href="year_2026/day_01/day01.py">
   <img src=".aoc_tiles/tiles/2026/01.png" width="203px">
@@ -48,6 +48,9 @@ Linting is handled by a global installation of Ruff, to enable pre-commit hooks 
 </a>
 <a href="year_2026/day_06/day06.py">
   <img src=".aoc_tiles/tiles/2026/06.png" width="203px">
+</a>
+<a href="year_2026/day_07/day07.py">
+  <img src=".aoc_tiles/tiles/2026/07.png" width="203px">
 </a>
 <h1 align="center">
   2025 - 24 ⭐ - Python
