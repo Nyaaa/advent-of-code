@@ -1,6 +1,5 @@
 import heapq
 from collections import deque
-from itertools import product
 from math import prod
 
 import numpy as np
@@ -55,16 +54,15 @@ def solve_broadcast(data: list[str]) -> int:
     frontier = [(max(dist[r] for r in start), 0, start)]
     seen = {start: 0}
     while frontier:
-        _, steps, state = heapq.heappop(frontier)
+        f, steps, state = heapq.heappop(frontier)
         if steps > seen.get(state, float('inf')):
             continue
-        if set(state).issubset(shelters):
+        if f == steps:
             return steps
         next_steps = steps + 1
         for d in DIRECTIONS:
             next_state = tuple(u if (u := r + d) in graph else r for r in state)
-            if (len(set(next_state)) == len(next_state)
-                    and next_steps < seen.get(next_state, float('inf'))):
+            if next_steps < seen.get(next_state, float('inf')):
                 seen[next_state] = next_steps
                 heapq.heappush(
                     frontier,
@@ -84,31 +82,7 @@ def solve_independent(data: list[str]) -> int:
     """
     graph, start, shelters = _parse_input(data)
     dist = _shelter_distances(graph, shelters)
-
-    frontier = [(sum(dist[r] for r in start), 0, start)]
-    seen = {start: 0}
-    while frontier:
-        _, cost, state = heapq.heappop(frontier)
-        if cost > seen.get(state, float('inf')):
-            continue
-        if set(state).issubset(shelters):
-            return cost
-
-        step_cost = sum(1 for r in state if r not in shelters)
-        options = [
-            [r] if r in shelters else [u for d in DIRECTIONS if (u := r + d) in graph]
-            for r in state
-        ]
-        for next_state in product(*options):
-            if len(set(next_state)) == len(next_state):
-                next_cost = cost + step_cost
-                if next_cost < seen.get(next_state, float('inf')):
-                    seen[next_state] = next_cost
-                    heapq.heappush(
-                        frontier,
-                        (next_cost + sum(dist[r] for r in next_state), next_cost, next_state),
-                    )
-    raise ValueError('Path not found.')
+    return sum(dist[r] for r in start)
 
 
 print(prod(solve_independent(b) for b in parsers.blocks(loader.get())))  # 52201304064
